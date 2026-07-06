@@ -1,19 +1,30 @@
 import React from 'react';
-import { Platform, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import {
+  Platform,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { styles } from './styles';
+import { strings } from '../utils/strings';
+import { colors } from '../utils/colors';
 
 interface SearchBarProps {
   value: string;
   onChangeText: (text: string) => void;
 }
 
-export const SearchBar: React.FC<SearchBarProps> = ({ value, onChangeText }) => {
+export const SearchBar: React.FC<SearchBarProps> = ({
+  value,
+  onChangeText,
+}) => {
   return (
     <View style={styles.searchBarContainer}>
       <TextInput
         style={styles.searchInput}
-        placeholder="Search PDFs by file name..."
-        placeholderTextColor="#94A3B8"
+        placeholder={strings.SEARCH_PDFS_PLACEHOLDER}
+        placeholderTextColor={colors.placeholder}
         value={value}
         onChangeText={onChangeText}
         clearButtonMode="while-editing"
@@ -21,7 +32,10 @@ export const SearchBar: React.FC<SearchBarProps> = ({ value, onChangeText }) => 
         autoCorrect={false}
       />
       {value.length > 0 && Platform.OS === 'android' && (
-        <TouchableOpacity style={styles.clearButtonAndroid} onPress={() => onChangeText('')}>
+        <TouchableOpacity
+          style={styles.clearButtonAndroid}
+          onPress={() => onChangeText('')}
+        >
           <Text style={styles.clearTextAndroid}>✕</Text>
         </TouchableOpacity>
       )}

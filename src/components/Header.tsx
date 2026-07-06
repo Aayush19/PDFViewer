@@ -24,13 +24,17 @@ export const Header: React.FC<HeaderProps> = ({
           <Text style={styles.backButtonText}>{leftButtonLabel}</Text>
         </TouchableOpacity>
       )}
-      <Text style={styles.headerTitle} numberOfLines={1}>{title}</Text>
+      <Text style={styles.headerTitle} numberOfLines={1}>
+        {title}
+      </Text>
       {actionLabel && onActionPress && (
-        <TouchableOpacity style={styles.actionHeaderBtn} onPress={onActionPress}>
+        <TouchableOpacity
+          style={styles.actionHeaderBtn}
+          onPress={onActionPress}
+        >
           <Text style={styles.actionBtnText}>{actionLabel}</Text>
         </TouchableOpacity>
       )}
     </View>
   );
 };
-

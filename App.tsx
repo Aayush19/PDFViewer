@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Linking, Platform } from 'react-native';
+import { View, StyleSheet, Linking, Platform, StatusBar } from 'react-native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
-
 import SplashScreen from './src/splash/index';
 import HomeScreen from './src/homescreen/index';
 import { PdfFile } from './src/components/PdfListItem';
@@ -37,33 +36,72 @@ export default function App(): React.JSX.Element {
     return () => subscription.remove();
   }, []);
 
-  // 3. Central Processing Center for external files
+  // Central Processing Center for external files in App.tsx
   const processIncomingIntent = async (url: string) => {
     setLoading(true);
-    let fileName = 'Shared Document.pdf';
-    let accessiblePath = url;
+    let resolvedExactName = 'Document.pdf';
+    let cleanAccessiblePath = url;
 
     try {
       const decodedUrl = decodeURIComponent(url);
-      const parts = decodedUrl.split('/');
-      const parsedName = parts[parts.length - 1];
-      if (parsedName && parsedName.toLowerCase().endsWith('.pdf')) {
-        fileName = parsedName;
-      }
 
-      // Android Sandbox bypass copy operation
       if (Platform.OS === 'android' && url.startsWith('content://')) {
-        const destPath = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/${Date.now()}_${fileName}`;
-        await ReactNativeBlobUtil.fs.cp(url, destPath);
-        accessiblePath = `file://${destPath}`;
+        // 1. First, extract the system's dynamic metadata token using stat on the intent link
+        // This queries the ContentProvider display name column immediately!
+        try {
+          const contentMetadata = await ReactNativeBlobUtil.fs.stat(url);
+          if (contentMetadata && contentMetadata.filename) {
+            resolvedExactName = contentMetadata.filename;
+          }
+        } catch {
+          console.log('Skipping standard cursor table read, falling back to pattern parsing...');
+        }
+
+        // 2. Fallback: Parse string fragments if the system cursor is protected
+        if (resolvedExactName === 'Document.pdf' || !resolvedExactName) {
+          const chunks = decodedUrl.split('/');
+          const finalChunk = chunks[chunks.length - 1].split('?')[0];
+          if (finalChunk && finalChunk.toLowerCase().endsWith('.pdf')) {
+            resolvedExactName = finalChunk;
+          }
+        }
+
+        // 3. Ensure the filename extension is clean
+        if (!resolvedExactName.toLowerCase().endsWith('.pdf')) {
+          resolvedExactName += '.pdf';
+        }
+
+        // 4. CRITICAL FIX: Direct target path binding matching the original exact name
+        // NO timestamps, NO Date.now(), NO random ID strings!
+        const targetStaticPath = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/${resolvedExactName}`;
+
+        // 5. Deduplication & Clean Overwrite
+        // If "sample.pdf" already exists in our app cache, we delete it first
+        const alreadyExists = await ReactNativeBlobUtil.fs.exists(targetStaticPath);
+        if (alreadyExists) {
+          await ReactNativeBlobUtil.fs.unlink(targetStaticPath);
+        }
+
+        // Copy the newly updated stream directly into that same exact target slot
+        await ReactNativeBlobUtil.fs.cp(url, targetStaticPath);
+        cleanAccessiblePath = `file://${targetStaticPath}`;
+
+      } else {
+        // --- iOS Normal Direct URL Handler ---
+        const parts = decodedUrl.split('/');
+        const parsedName = parts[parts.length - 1];
+        if (parsedName && parsedName.toLowerCase().endsWith('.pdf')) {
+          resolvedExactName = parsedName;
+        }
       }
-    } catch (e) {
-      console.error('Failed caching raw deep link stream:', e);
+    } catch (globalError) {
+      console.error('Intent synchronization failure:', globalError);
     }
 
+    // Set the state parameters cleanly
     setInitialPdf({
-      name: fileName,
-      path: accessiblePath,
+      name: resolvedExactName, // Always "sample.pdf"
+      path: cleanAccessiblePath, // Always "file:///.../CacheDir/sample.pdf"
       size: null,
     });
     setLoading(false);
@@ -71,6 +109,7 @@ export default function App(): React.JSX.Element {
 
   return (
     <View style={styles.container}>
+    <StatusBar barStyle="dark-content" backgroundColor="#F9FAFB" />
       {showSplash && (
         <SplashScreen 
           isLoading={loading} 

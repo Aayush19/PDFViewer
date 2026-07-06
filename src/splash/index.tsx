@@ -1,19 +1,27 @@
 import React, { useEffect, useRef } from 'react';
+import { Animated, StatusBar, Text } from 'react-native';
 import {
-    Animated,
-    StatusBar,
-    Text
-} from 'react-native';
-import { Circle, Defs, Line, LinearGradient, Path, Rect, Stop, Svg } from 'react-native-svg';
+  Circle,
+  Defs,
+  Line,
+  LinearGradient,
+  Path,
+  Rect,
+  Stop,
+  Svg,
+} from 'react-native-svg';
 import { styles } from './styles';
-
+import { strings } from '../utils/strings';
 
 interface SplashScreenProps {
   isLoading: boolean;
   onAnimationComplete: () => void;
 }
 
-export default function SplashScreen({ isLoading, onAnimationComplete }: SplashScreenProps): React.JSX.Element | null {
+export default function SplashScreen({
+  isLoading,
+  onAnimationComplete,
+}: SplashScreenProps): React.JSX.Element | null {
   // Animation Nodes
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const scaleAnim = useRef(new Animated.Value(0.85)).current;
@@ -34,7 +42,7 @@ export default function SplashScreen({ isLoading, onAnimationComplete }: SplashS
         useNativeDriver: true,
       }),
     ]).start();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -49,22 +57,32 @@ export default function SplashScreen({ isLoading, onAnimationComplete }: SplashS
         onAnimationComplete();
       });
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoading]);
 
   // Intercept layout rendering if completely dissolved
   const pointerEventsProp = isLoading ? 'auto' : 'none';
 
   return (
-    <Animated.View 
-      style={[styles.container, { opacity: screenFadeAnim }]} 
+    <Animated.View
+      style={[styles.container, { opacity: screenFadeAnim }]}
       pointerEvents={pointerEventsProp}
     >
       <StatusBar barStyle="light-content" backgroundColor="#1E3A8A" />
-      
-      <Animated.View style={[styles.contentContainer, { opacity: fadeAnim, transform: [{ scale: scaleAnim }] }]}>
+
+      <Animated.View
+        style={[
+          styles.contentContainer,
+          { opacity: fadeAnim, transform: [{ scale: scaleAnim }] },
+        ]}
+      >
         {/* Native Embedded Logo Elements */}
-        <Svg width={140} height={140} viewBox="0 0 512 512" style={styles.logoShadow}>
+        <Svg
+          width={140}
+          height={140}
+          viewBox="0 0 512 512"
+          style={styles.logoShadow}
+        >
           <Defs>
             <LinearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
               <Stop offset="0%" stopColor="#3B82F6" />
@@ -76,22 +94,34 @@ export default function SplashScreen({ isLoading, onAnimationComplete }: SplashS
             </LinearGradient>
           </Defs>
           <Rect width="512" height="512" rx="112" fill="url(#bg)" />
-          <Path d="M160 110H292L382 200V372C382 388.569 368.569 402 352 402H160C143.431 402 130 388.569 130 372V140C130 123.431 143.431 110 160 110Z" fill="#FFFFFF" />
-          <Path d="M292 110V170C292 186.569 305.431 200 322 200H382L292 110Z" fill="#CBD5E1" />
-          <Path d="M210 210H280C315 210 330 225 330 250C330 275 315 290 280 290H210V330" fill="none" stroke="url(#accent)" strokeWidth="24" />
+          <Path
+            d="M160 110H292L382 200V372C382 388.569 368.569 402 352 402H160C143.431 402 130 388.569 130 372V140C130 123.431 143.431 110 160 110Z"
+            fill="#FFFFFF"
+          />
+          <Path
+            d="M292 110V170C292 186.569 305.431 200 322 200H382L292 110Z"
+            fill="#CBD5E1"
+          />
+          <Path
+            d="M210 210H280C315 210 330 225 330 250C330 275 315 290 280 290H210V330"
+            fill="none"
+            stroke="url(#accent)"
+            strokeWidth="24"
+          />
           <Circle cx="280" cy="250" r="16" fill="#EF4444" />
-          <Line x1="175" y1="340" x2="335" y2="340" stroke="#94A3B8" strokeWidth="12" strokeLinecap="round" />
+          <Line
+            x1="175"
+            y1="340"
+            x2="335"
+            y2="340"
+            stroke="#94A3B8"
+            strokeWidth="12"
+            strokeLinecap="round"
+          />
         </Svg>
 
-        <Text style={styles.title}>GLOBAL PDF VAULT</Text>
-        <Text style={styles.subtitle}>Secure Indexing & View Hub</Text>
+        <Text style={styles.title}>{strings.PDF_VIEWER}</Text>
       </Animated.View>
-
-      {/* <View style={styles.footer}>
-        <ActivityIndicator size="small" color="#FFFFFF" opacity={0.7} />
-        <Text style={styles.footerText}>Securing filesystem nodes...</Text>
-      </View> */}
     </Animated.View>
   );
 }
-

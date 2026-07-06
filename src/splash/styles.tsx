@@ -1,11 +1,12 @@
 import { Dimensions, StyleSheet } from "react-native";
+import { colors } from "../utils/colors";
 
 const { width, height } = Dimensions.get('window');
 
 export const styles = StyleSheet.create({
   container: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: '#0F172A', // Deep obsidian canvas finish
+    backgroundColor: colors.primary,
     zIndex: 9999,
     justifyContent: 'center',
     alignItems: 'center',
@@ -17,7 +18,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   logoShadow: {
-    shadowColor: '#000',
+    shadowColor: colors.black,
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.3,
     shadowRadius: 16,
@@ -26,7 +27,7 @@ export const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: colors.white,
     letterSpacing: 2,
     marginTop: 24,
     textAlign: 'center',
@@ -34,7 +35,7 @@ export const styles = StyleSheet.create({
   subtitle: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#94A3B8',
+    color: colors.placeholder,
     marginTop: 6,
     textAlign: 'center',
   },
@@ -45,7 +46,7 @@ export const styles = StyleSheet.create({
   },
   footerText: {
     fontSize: 11,
-    color: '#64748B',
+    color: colors.slate500,
     marginTop: 10,
     letterSpacing: 1,
     textTransform: 'uppercase',
