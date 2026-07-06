@@ -1,12 +1,16 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+    <!-- For Android 13+ devices, you may need to check scoped permissions or use specific storage access -->
+    <uses-permission android:name="android.permission.READ_MEDIA_DOCUMENTS" />  
 
     <application
       android:name=".MainApplication"
       android:label="@string/app_name"
       android:icon="@mipmap/ic_launcher"
-      android:roundIcon="@mipmap/ic_launcher_round"
+      android:roundIcon="@mipmap/ic_launcher"
       android:allowBackup="false"
       android:theme="@style/AppTheme"
       android:usesCleartextTraffic="${usesCleartextTraffic}"
@@ -22,6 +26,19 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent-filter>
+        <intent-filter android:label="Open with PDF Vault">
+      <action android:name="android.intent.action.VIEW" />
+      <category android:name="android.intent.category.DEFAULT" />
+      <category android:name="android.intent.category.BROWSABLE" />
+      
+      <!-- Accept standard file uris -->
+      <data android:scheme="file" />
+      <!-- Accept content provider uris (like WhatsApp uses) -->
+      <data android:scheme="content" />
+      
+      <!-- Target the PDF mime type explicitly -->
+      <data android:mimeType="application/pdf" />
+  </intent-filter>
       </activity>
     </application>
 </manifest>

@@ -1,6 +1,23 @@
 pluginManagement { includeBuild("../node_modules/@react-native/gradle-plugin") }
 plugins { id("com.facebook.react.settings") }
-extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -> ex.autolinkLibrariesFromCommand() }
+
+def npxExecutable = "npx"
+if (System.getProperty("os.name").toLowerCase().contains("mac")) {
+    if (new File("/opt/homebrew/bin/npx").exists()) {
+        npxExecutable = "/opt/homebrew/bin/npx"
+    } else if (new File("/usr/local/bin/npx").exists()) {
+        npxExecutable = "/usr/local/bin/npx"
+    }
+}
+
+def autolinkCommand = [npxExecutable, "@react-native-community/cli", "config"]
+if (System.getProperty("os.name").toLowerCase().contains("windows")) {
+    autolinkCommand = ["cmd", "/c"] + autolinkCommand
+}
+
+extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -> 
+    ex.autolinkLibrariesFromCommand(autolinkCommand)
+}
 rootProject.name = 'PdfViewer'
 include ':app'
 includeBuild('../node_modules/@react-native/gradle-plugin')
